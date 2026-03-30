@@ -1,0 +1,147 @@
+# Donor Pipeline Configuration
+# Defines stage definitions, ask ranges, cultivation timelines, and org context
+
+organization:
+  name: "Meridian Foundation"
+  mission: "Supporting arts education and community enrichment programs for underserved youth"
+  fiscal_year_end: "06-30"
+  primary_causes:
+    - arts education
+    - youth development
+    - community enrichment
+  typical_events:
+    - "Annual Gala (March)"
+    - "Spring Luncheon (May)"
+    - "Studio Tours (September)"
+    - "Board Cultivation Dinners (by invitation)"
+
+
+# --- Pipeline Stages ---
+stages:
+  - id: prospect
+    name: "Prospect"
+    description: "Identified but not yet researched or scored"
+    color: grey
+
+  - id: research
+    name: "Under Research"
+    description: "Prospect researcher is building their profile"
+    color: blue
+
+  - id: scored
+    name: "Scored"
+    description: "Has composite score; awaiting readiness assessment"
+    color: yellow
+
+  - id: cultivation
+    name: "In Cultivation"
+    description: "Readiness review: needs-cultivation. Warming relationship."
+    color: orange
+    typical_duration_months: 6
+
+  - id: ready-to-ask
+    name: "Ready to Ask"
+    description: "Readiness review: ready-to-ask. Solicitation sequence active."
+    color: green
+
+  - id: asked
+    name: "Ask Made"
+    description: "Solicitation sent or delivered. Awaiting response."
+    color: purple
+
+  - id: donor
+    name: "Donor"
+    description: "Gift received. In stewardship phase."
+    color: gold
+
+  - id: disqualified
+    name: "Disqualified"
+    description: "Removed from active pipeline. No further action."
+    color: red
+
+
+# --- Ask Range Bands ---
+# Based on capacity score from scoring rubric
+ask_ranges:
+  - capacity_score_min: 85
+    capacity_score_max: 100
+    ask_min: 100000
+    ask_max: 500000
+    gift_level: major
+    officer_level: senior-major-gifts
+
+  - capacity_score_min: 70
+    capacity_score_max: 84
+    ask_min: 50000
+    ask_max: 99999
+    gift_level: major
+    officer_level: major-gifts
+
+  - capacity_score_min: 55
+    capacity_score_max: 69
+    ask_min: 25000
+    ask_max: 49999
+    gift_level: leadership
+    officer_level: major-gifts
+
+  - capacity_score_min: 40
+    capacity_score_max: 54
+    ask_min: 10000
+    ask_max: 24999
+    gift_level: leadership
+    officer_level: annual-giving
+
+  - capacity_score_min: 25
+    capacity_score_max: 39
+    ask_min: 2500
+    ask_max: 9999
+    gift_level: mid-level
+    officer_level: annual-giving
+
+  - capacity_score_min: 0
+    capacity_score_max: 24
+    ask_min: 500
+    ask_max: 2499
+    gift_level: general
+    officer_level: direct-mail
+
+
+# --- Cultivation Timeline ---
+cultivation_timeline:
+  fast_track_months: 3               # For prospects with strong existing connection
+  standard_months: 6                 # Typical cultivation timeline
+  extended_months: 12                # For cold prospects with high capacity
+
+  recommended_touchpoints_per_month:
+    major_gift: 2
+    leadership: 1
+    mid_level: 0.5                   # Every other month
+
+  touchpoint_types:
+    - personal_call
+    - handwritten_note
+    - event_invitation
+    - site_visit
+    - peer_introduction
+    - impact_update_email
+    - holiday_greeting
+    - birthday_note
+
+
+# --- Stewardship SLAs ---
+stewardship_slas:
+  thank_you_email_hours: 48
+  acknowledgment_letter_days: 5
+  handwritten_note_days: 14
+  first_impact_report_months: 3
+
+  major_donor_touchpoints_per_year: 8
+  leadership_donor_touchpoints_per_year: 4
+  mid_level_donor_touchpoints_per_year: 2
+
+
+# --- Reporting Thresholds ---
+reporting:
+  pipeline_health_warning_below_pct: 20    # Flag if less than 20% are ready-to-ask
+  outreach_approval_target_pct: 80         # Target 80%+ outreach approval rate
+  conversion_target_pct: 15               # Target 15% prospect → donor conversion

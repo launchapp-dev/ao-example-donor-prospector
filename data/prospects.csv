@@ -1,0 +1,11 @@
+name,source,initial_wealth_indicator,notes,relationship_warmth,email,city,state
+Margaret Chen,Alumni Database,high,"Former board member, significant real estate portfolio in SF Bay Area",warm,mchen@example.com,Palo Alto,CA
+Robert Ashworth,Annual Fund Lapse,medium,"Donated $5K/year 2018-2021, stopped after board transition. Tech executive.",cool,rashworth@example.com,San Francisco,CA
+Diana Okafor,Peer Referral - Board Member Harris,high,"Pediatrician, recent sale of medical practice. Interested in youth programs.",warm,dokafor@example.com,Oakland,CA
+Thomas Bellingham,Wealth Screen - New Move-In,high,"Retired hedge fund manager. New residence in our service area. No prior relationship.",cold,tbellingham@example.com,Atherton,CA
+Priya Nair,Event Attendee - Spring Luncheon,medium,"Attended two events. Works at Google. Has given to art museums.",warm,pnair@example.com,Mountain View,CA
+James Whitfield,Grant Database - Foundation,high,"Whitfield Family Foundation. Has given $250K to similar programs. Board aligns with our mission.",warm,jwhitfield@example.com,San Jose,CA
+Lucia Ferreira,Volunteer List,low,"Long-time volunteer, 8 years. Teacher. Passionate about mission. Low capacity.",very-warm,lferreira@example.com,Berkeley,CA
+Kevin Park,Corporate Partnership - TechCorp,medium,"VP at TechCorp, our corporate sponsor. TechCorp has matching gift program.",warm,kpark@example.com,San Francisco,CA
+Sandra Morales,Community Advisory Board,medium,"Community advocate. Has mobilized peer fundraising. Mid-capacity but high affinity.",warm,smorales@example.com,Oakland,CA
+Arthur Haines,Newspaper Article - Sale of Business,high,"Recent sale of family business for $40M. No known philanthropic history. Cold prospect.",cold,ahaines@example.com,Walnut Creek,CA

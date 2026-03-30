@@ -1,0 +1,288 @@
+phases:
+  ingest-prospects:
+    mode: command
+    directive: |
+      Validate and normalize the raw prospect list from data/prospects.csv.
+      Checks required fields (name, source, initial_wealth_indicator) and writes
+      a cleaned, structured JSON to data/validated-prospects.json.
+      Exits non-zero if required fields are missing or the file is malformed.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    command:
+      program: bash
+      args: ["-c", "bash scripts/ingest.sh"]
+      cwd_mode: project_root
+      timeout_secs: 60
+
+  research-prospects:
+    mode: agent
+    agent: prospect-researcher
+    directive: |
+      Research every prospect in data/validated-prospects.json and build a structured profile for each.
+
+      For each prospect:
+      1. Read their entry from data/validated-prospects.json for baseline info
+      2. Research wealth indicators: estimate real estate value, business ownership, stock holdings,
+         and overall net worth range based on available signals
+      3. Research philanthropic history: prior gifts to nonprofits (organizations, amounts if known),
+         board memberships, foundation affiliations, matching programs
+      4. Research affinity signals: alumni status, cause alignment, event attendance, peer connections
+         to existing donors, organizational involvement
+      5. Write a complete profile to data/prospect-profiles/<name-slug>.json using the schema
+         defined at the top of config/scoring-rubric.yaml
+
+      Use sequential-thinking for complex multi-factor prospects where it's unclear how to weigh
+      conflicting signals (e.g., high wealth but no philanthropic track record).
+
+      When research data is unavailable (this is common), clearly note the gap. Do not fabricate
+      information. A profile with honest gaps is more useful than one with invented data.
+
+      After processing all prospects, write a summary to data/research-summary.json with:
+      - total prospects researched
+      - any prospects with significant data gaps
+      - notable high-confidence finds
+    capabilities:
+      mutates_state: true
+      writes_files: true
+      requires_internet: true
+
+  score-prospects:
+    mode: agent
+    agent: scoring-analyst
+    directive: |
+      Score all researched prospects using the rubric in config/scoring-rubric.yaml.
+
+      Steps:
+      1. Read data/prospect-profiles/ — one JSON file per prospect
+      2. Read config/scoring-rubric.yaml for scoring weights and thresholds
+      3. For each prospect, calculate:
+         - capacity_score (0-100): Based on estimated wealth and ask-range fit
+         - likelihood_score (0-100): Based on giving history, engagement, relationship warmth
+         - affinity_score (0-100): Based on cause alignment, organizational connection
+         - composite_score: (capacity × 0.4) + (likelihood × 0.4) + (affinity × 0.2)
+      4. Determine recommended_ask_range based on capacity score + thresholds in pipeline-config.yaml
+      5. Write data/scored-prospects.json — array sorted descending by composite_score
+
+      The output schema for each prospect entry:
+      {
+        "name": "...",
+        "name_slug": "...",
+        "capacity_score": 0-100,
+        "likelihood_score": 0-100,
+        "affinity_score": 0-100,
+        "composite_score": 0-100,
+        "recommended_ask_range": { "min": 0, "max": 0 },
+        "scoring_rationale": "one sentence",
+        "profile_path": "data/prospect-profiles/<slug>.json"
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  assess-readiness:
+    mode: agent
+    agent: readiness-reviewer
+    directive: |
+      Review the scored prospects in data/scored-prospects.json and make a readiness determination
+      for each one. This is the critical routing decision in the pipeline.
+
+      For each prospect:
+      1. Read their score from data/scored-prospects.json
+      2. Read their full profile from data/prospect-profiles/<slug>.json
+      3. Assess: Is this prospect ready for a direct solicitation ask NOW?
+         - ready-to-ask: Composite score ≥ 60, capacity confirmed, relationship is warm, ask timing is right
+         - needs-cultivation: Promising prospect but relationship isn't ready, or more info needed
+         - disqualified: Insufficient capacity, no affinity, bad timing, or a risk flag present
+
+      Consider the human factors beyond the score: Is there an upcoming event that creates a natural
+      ask moment? Is there a peer connection we should leverage? Is the capacity real and liquid?
+
+      Output a decision_contract JSON as your final output:
+      {
+        "verdict": "ready-to-ask" | "needs-cultivation" | "disqualified",
+        "reasoning": "Overall assessment of this batch",
+        "prospects": [
+          {
+            "name": "...",
+            "verdict": "ready-to-ask" | "needs-cultivation" | "disqualified",
+            "reasoning": "Evidence-based explanation",
+            "recommended_ask_amount": 0
+          }
+        ]
+      }
+
+      Use the majority verdict (most prospects' status) as the top-level verdict.
+      If any prospects are ready-to-ask, the top-level verdict should be "ready-to-ask".
+    capabilities:
+      mutates_state: false
+      writes_files: false
+    decision_contract:
+      required_fields: [verdict, reasoning, prospects]
+
+  generate-outreach:
+    mode: agent
+    agent: outreach-writer
+    directive: |
+      Generate personalized outreach sequences for all non-disqualified prospects.
+
+      Steps:
+      1. Read the readiness assessment from the previous phase (look for the latest decision output)
+      2. Read data/scored-prospects.json for full prospect list
+      3. For each non-disqualified prospect:
+         a. Read their profile from data/prospect-profiles/<slug>.json
+         b. Determine sequence type from their readiness verdict:
+            - "ready-to-ask" → use templates/solicitation-sequence.md as structure guide
+            - "needs-cultivation" → use templates/cultivation-sequence.md as structure guide
+         c. Write a fully personalized sequence to output/outreach-sequences/<slug>.md
+
+      Personalization requirements:
+      - Reference specific interests, history, and connections from their profile
+      - Use their preferred communication style (formal/informal) if known
+      - For solicitation sequences: include specific ask amount from recommended_ask_amount
+      - For cultivation sequences: tie engagement invitations to their stated interests
+      - NEVER use generic boilerplate that could apply to any donor
+
+      After generating all sequences, write a summary to output/outreach-summary.json:
+      {
+        "generated": ["prospect-name", ...],
+        "solicitation_count": 0,
+        "cultivation_count": 0,
+        "skipped_disqualified": ["prospect-name", ...]
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  review-outreach:
+    mode: agent
+    agent: readiness-reviewer
+    directive: |
+      Review all generated outreach sequences in output/outreach-sequences/ for quality and approval.
+
+      For each sequence file:
+      1. Read output/outreach-sequences/<slug>.md
+      2. Read the corresponding prospect profile from data/prospect-profiles/<slug>.json
+      3. Evaluate on four criteria:
+         a. PERSONALIZATION (1-5): Does it clearly reference this specific person's interests and history?
+         b. STRATEGIC FIT (1-5): Does the sequence type and tone match their readiness stage?
+         c. TONE (1-5): Is it warm, peer-to-peer, appropriate formality for their profile?
+         d. ASK QUALITY (1-5, solicitation only): Specific amount? Clear impact? Compelling case?
+
+      Approve a sequence if all criteria score ≥ 3 and no score is a 1.
+      Rework if personalization is weak (score ≤ 2) or ask amount is missing/wrong.
+      Reject if the sequence could damage the relationship if sent as-is.
+
+      Output a decision_contract JSON:
+      {
+        "verdict": "approve" | "rework" | "reject",
+        "reasoning": "Overall quality assessment",
+        "sequences": [
+          {
+            "prospect_name": "...",
+            "verdict": "approve" | "rework" | "reject",
+            "scores": { "personalization": 0, "strategic_fit": 0, "tone": 0, "ask_quality": 0 },
+            "feedback": "Specific actionable notes for rework"
+          }
+        ]
+      }
+
+      Top-level verdict is "approve" if majority approved, "rework" if most need rework, "reject"
+      only if a sequence would actively harm donor relationships.
+    capabilities:
+      mutates_state: false
+      writes_files: false
+    decision_contract:
+      required_fields: [verdict, reasoning, sequences]
+
+  plan-stewardship:
+    mode: agent
+    agent: stewardship-coordinator
+    directive: |
+      Create stewardship plans for all prospects who completed the outreach review phase.
+
+      Steps:
+      1. Read output/outreach-summary.json for the list of prospects with approved sequences
+      2. For each prospect in the generated list:
+         a. Read their profile from data/prospect-profiles/<slug>.json
+         b. Read their outreach sequence from output/outreach-sequences/<slug>.md
+         c. Create a stewardship plan using templates/thank-you-letter.md as a starting point
+         d. Write to output/stewardship-plans/<slug>.json
+
+      Stewardship plan schema:
+      {
+        "name": "...",
+        "gift_level": "major" | "mid-level" | "leadership",
+        "thank_you_sequence": [
+          { "timing": "within 48 hours", "type": "email", "from": "gift officer", "notes": "..." },
+          { "timing": "within 2 weeks", "type": "handwritten note", "from": "executive director", "notes": "..." }
+        ],
+        "impact_reporting": {
+          "first_report_timing": "...",
+          "report_frequency": "quarterly" | "annual",
+          "programs_to_highlight": ["..."]
+        },
+        "recognition": {
+          "public_recognition": true | false,
+          "donor_wall": true | false,
+          "naming_opportunity": "..." | null
+        },
+        "cultivation_calendar": [
+          { "month": 1, "touchpoint": "...", "type": "call" | "event" | "meeting" | "note" }
+        ],
+        "renewal_strategy": {
+          "timing_months_post_gift": 10,
+          "suggested_upgrade_pct": 10,
+          "cultivation_steps_before_renewal": ["..."]
+        }
+      }
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  generate-report:
+    mode: agent
+    agent: pipeline-reporter
+    directive: |
+      Generate a comprehensive fundraising pipeline analytics report.
+
+      Read all available data:
+      - data/validated-prospects.json (input count)
+      - data/scored-prospects.json (scores and rankings)
+      - data/prospect-profiles/ (profile details)
+      - output/outreach-sequences/ (sequences generated)
+      - output/stewardship-plans/ (stewardship plans created)
+      - output/outreach-summary.json (if it exists)
+
+      Write output/pipeline-report.md with these sections:
+
+      ## Executive Summary
+      - Prospects in pipeline: X total, X ready-to-ask, X cultivation, X disqualified
+      - Total pipeline value (sum of recommended ask amounts, weighted by likelihood score)
+      - Outreach sequences generated: X solicitation, X cultivation
+      - Stewardship plans created: X
+
+      ## Top Prospects (ranked by composite score)
+      Table: Rank | Name | Composite Score | Capacity | Likelihood | Affinity | Recommended Ask | Status
+
+      ## Stage Distribution
+      Chart/breakdown of prospects by stage
+
+      ## Pipeline Value Analysis
+      - Weighted pipeline value by stage
+      - Conversion rate: prospects researched → scored → assessed → outreach approved
+
+      ## Outreach Review Results
+      - Approval rate, rework rate, rejection rate
+      - Common quality issues if any rework occurred
+
+      ## Stewardship Pipeline
+      - Donors in stewardship, upcoming touchpoints this month
+
+      ## Recommended Next Actions
+      - Top 3-5 specific actions for the gift officer team this week
+
+      Make the report scannable and decision-oriented. Tables, headers, and bullets over prose.
+    capabilities:
+      mutates_state: true
+      writes_files: true

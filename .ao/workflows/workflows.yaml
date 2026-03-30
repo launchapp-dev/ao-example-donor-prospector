@@ -1,0 +1,54 @@
+default_workflow_ref: full-prospecting
+
+workflows:
+  - id: full-prospecting
+    name: "Full Donor Prospecting Pipeline"
+    description: "End-to-end pipeline from raw prospect CSV to stewardship plans and analytics report"
+    phases:
+      - ingest-prospects
+      - research-prospects
+      - score-prospects
+      - assess-readiness:
+          on_verdict:
+            disqualified:
+              target: generate-report
+      - generate-outreach
+      - review-outreach:
+          on_verdict:
+            rework:
+              target: generate-outreach
+            reject:
+              target: generate-report
+          max_rework_attempts: 3
+      - plan-stewardship
+      - generate-report
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true
+
+  - id: weekly-pipeline-review
+    name: "Weekly Pipeline Review"
+    description: "Scheduled weekly re-score of existing prospects, readiness refresh, and updated analytics"
+    phases:
+      - score-prospects
+      - assess-readiness:
+          on_verdict:
+            disqualified:
+              target: generate-report
+      - generate-report
+
+  - id: outreach-cycle
+    name: "Outreach Generation Cycle"
+    description: "Focused workflow to generate and review outreach for a batch of ready prospects"
+    phases:
+      - generate-outreach
+      - review-outreach:
+          on_verdict:
+            rework:
+              target: generate-outreach
+          max_rework_attempts: 3
+      - plan-stewardship

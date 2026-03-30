@@ -1,0 +1,6 @@
+schedules:
+  - id: weekly-review
+    cron: "0 9 * * 1"
+    workflow_ref: weekly-pipeline-review
+    enabled: true
+    description: "Monday 9 AM — re-score and report on pipeline health"

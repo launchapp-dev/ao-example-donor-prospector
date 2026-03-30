@@ -1,0 +1,126 @@
+{
+  "ingested_at": "2026-03-30T23:41:16.745657Z",
+  "total_count": 10,
+  "prospects": [
+    {
+      "name": "Margaret Chen",
+      "name_slug": "margaret-chen",
+      "source": "Alumni Database",
+      "initial_wealth_indicator": "high",
+      "relationship_warmth": "warm",
+      "notes": "Former board member, significant real estate portfolio in SF Bay Area",
+      "email": "mchen@example.com",
+      "city": "Palo Alto",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.744897Z"
+    },
+    {
+      "name": "Robert Ashworth",
+      "name_slug": "robert-ashworth",
+      "source": "Annual Fund Lapse",
+      "initial_wealth_indicator": "medium",
+      "relationship_warmth": "cool",
+      "notes": "Donated $5K/year 2018-2021, stopped after board transition. Tech executive.",
+      "email": "rashworth@example.com",
+      "city": "San Francisco",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745593Z"
+    },
+    {
+      "name": "Diana Okafor",
+      "name_slug": "diana-okafor",
+      "source": "Peer Referral - Board Member Harris",
+      "initial_wealth_indicator": "high",
+      "relationship_warmth": "warm",
+      "notes": "Pediatrician, recent sale of medical practice. Interested in youth programs.",
+      "email": "dokafor@example.com",
+      "city": "Oakland",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745603Z"
+    },
+    {
+      "name": "Thomas Bellingham",
+      "name_slug": "thomas-bellingham",
+      "source": "Wealth Screen - New Move-In",
+      "initial_wealth_indicator": "high",
+      "relationship_warmth": "cold",
+      "notes": "Retired hedge fund manager. New residence in our service area. No prior relationship.",
+      "email": "tbellingham@example.com",
+      "city": "Atherton",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745610Z"
+    },
+    {
+      "name": "Priya Nair",
+      "name_slug": "priya-nair",
+      "source": "Event Attendee - Spring Luncheon",
+      "initial_wealth_indicator": "medium",
+      "relationship_warmth": "warm",
+      "notes": "Attended two events. Works at Google. Has given to art museums.",
+      "email": "pnair@example.com",
+      "city": "Mountain View",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745616Z"
+    },
+    {
+      "name": "James Whitfield",
+      "name_slug": "james-whitfield",
+      "source": "Grant Database - Foundation",
+      "initial_wealth_indicator": "high",
+      "relationship_warmth": "warm",
+      "notes": "Whitfield Family Foundation. Has given $250K to similar programs. Board aligns with our mission.",
+      "email": "jwhitfield@example.com",
+      "city": "San Jose",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745622Z"
+    },
+    {
+      "name": "Lucia Ferreira",
+      "name_slug": "lucia-ferreira",
+      "source": "Volunteer List",
+      "initial_wealth_indicator": "low",
+      "relationship_warmth": "very-warm",
+      "notes": "Long-time volunteer, 8 years. Teacher. Passionate about mission. Low capacity.",
+      "email": "lferreira@example.com",
+      "city": "Berkeley",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745627Z"
+    },
+    {
+      "name": "Kevin Park",
+      "name_slug": "kevin-park",
+      "source": "Corporate Partnership - TechCorp",
+      "initial_wealth_indicator": "medium",
+      "relationship_warmth": "warm",
+      "notes": "VP at TechCorp, our corporate sponsor. TechCorp has matching gift program.",
+      "email": "kpark@example.com",
+      "city": "San Francisco",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745634Z"
+    },
+    {
+      "name": "Sandra Morales",
+      "name_slug": "sandra-morales",
+      "source": "Community Advisory Board",
+      "initial_wealth_indicator": "medium",
+      "relationship_warmth": "warm",
+      "notes": "Community advocate. Has mobilized peer fundraising. Mid-capacity but high affinity.",
+      "email": "smorales@example.com",
+      "city": "Oakland",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745639Z"
+    },
+    {
+      "name": "Arthur Haines",
+      "name_slug": "arthur-haines",
+      "source": "Newspaper Article - Sale of Business",
+      "initial_wealth_indicator": "high",
+      "relationship_warmth": "cold",
+      "notes": "Recent sale of family business for $40M. No known philanthropic history. Cold prospect.",
+      "email": "ahaines@example.com",
+      "city": "Walnut Creek",
+      "state": "CA",
+      "ingested_at": "2026-03-30T23:41:16.745645Z"
+    }
+  ]
+}

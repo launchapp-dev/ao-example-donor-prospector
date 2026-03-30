@@ -1,0 +1,147 @@
+# Prospect Scoring Rubric
+# Used by the scoring-analyst agent to evaluate prospects
+
+# --- Prospect Profile JSON Schema ---
+# This schema is used when writing data/prospect-profiles/<slug>.json
+profile_schema:
+  name: string
+  name_slug: string                    # kebab-case version of name
+  source: string                       # How we found this prospect
+  researched_at: string                # ISO 8601 timestamp
+  wealth_indicators:
+    estimated_net_worth_range:
+      min: number                      # USD
+      max: number                      # USD
+      confidence: low | medium | high
+    real_estate:
+      - address: string
+        estimated_value: number
+        transaction_date: string
+    business_ownership:
+      - company: string
+        role: string
+        estimated_value: number
+    stock_holdings:
+      - company: string
+        estimated_value: number
+        source: string
+  philanthropic_history:
+    total_estimated_giving: number     # USD, lifetime
+    prior_gifts:
+      - organization: string
+        amount: number                 # 0 if unknown
+        year: number
+        confirmed: boolean
+    board_memberships:
+      - organization: string
+        role: string
+        years: string
+    foundation_affiliations:
+      - name: string
+        role: string
+    matching_programs: [string]
+  affinity_signals:
+    alumni_status:
+      - institution: string
+        year: number
+        involvement_level: low | medium | high
+    cause_alignment: [string]          # e.g. ["education", "arts", "health"]
+    organizational_connections:
+      - name: string
+        type: peer | board | volunteer | event-attendee
+    event_attendance: [string]
+    geographic_ties: string
+  risks:
+    - type: litigation | press | affiliation | conflict
+      description: string
+      severity: low | medium | high
+  data_gaps: [string]                  # Fields where data was unavailable
+  narrative_summary: string            # 2-3 sentence synthesis
+
+
+# --- Capacity Scoring ---
+capacity_thresholds:
+  # Capacity score is based on estimated net worth relative to ask range
+  # org_max_ask is the largest single gift this org typically pursues
+  org_max_ask: 500000
+
+  scoring_bands:
+    - min_net_worth: 10000000          # $10M+
+      score_range: [85, 100]
+    - min_net_worth: 5000000           # $5M-$10M
+      score_range: [70, 84]
+    - min_net_worth: 2000000           # $2M-$5M
+      score_range: [55, 69]
+    - min_net_worth: 1000000           # $1M-$2M
+      score_range: [40, 54]
+    - min_net_worth: 500000            # $500K-$1M
+      score_range: [25, 39]
+    - min_net_worth: 0                 # Under $500K
+      score_range: [0, 24]
+
+  # Adjust score up/down based on liquidity signals
+  liquidity_adjustments:
+    stock_holdings_large: +5           # Liquid wealth indicator
+    real_estate_only: -5               # Illiquid wealth
+    business_ownership_private: -3     # Locked up equity
+    matching_employer: +5              # Multiplies gift impact
+
+
+# --- Likelihood Scoring ---
+likelihood_weights:
+  # Start with a base score and add/subtract based on factors
+  base_score: 30
+
+  positive_factors:
+    prior_gift_to_us: +30              # Already a donor
+    prior_gift_similar_org: +20        # Gives to orgs like ours
+    peer_connection_to_donor: +15      # Knows one of our donors
+    board_member_connection: +10       # Connected to a board member
+    event_attendance_recent: +10       # Attended our events
+    high_total_giving_history: +10     # $100K+ lifetime giving elsewhere
+    volunteer_involvement: +8          # Volunteers with us or similar orgs
+    warm_relationship_gift_officer: +15
+
+  negative_factors:
+    no_giving_history: -10             # Never given to any nonprofit
+    declined_prior_ask: -15            # We've asked and been declined
+    cold_prospect_no_connection: -10   # No relationship at all
+    lapsed_donor_over_5y: -5           # Used to give but stopped
+
+
+# --- Affinity Scoring ---
+affinity_weights:
+  base_score: 20
+
+  positive_factors:
+    mission_aligned_cause: +25         # Directly aligns with our mission
+    alumni_of_our_org: +20             # If applicable
+    board_or_committee_member: +20     # Active in our governance
+    named_gift_history: +15            # Has made named gifts to similar orgs
+    geographic_community_tie: +10      # Lives/works in our community
+    social_media_advocacy: +8          # Publicly advocates for our cause
+    adjacent_cause_alignment: +5       # Cares about related causes
+
+  negative_factors:
+    competing_org_exclusive: -15       # Loudly dedicated to a competitor
+    cause_misalignment: -10            # Interests clearly not aligned
+
+
+# --- Composite Scoring ---
+composite_weights:
+  capacity: 0.40
+  likelihood: 0.40
+  affinity: 0.20
+
+
+# --- Stage Thresholds ---
+readiness_thresholds:
+  ready_to_ask_min_composite: 60
+  cultivation_composite_range: [30, 59]
+  disqualify_below_composite: 30
+
+  # Override rules — regardless of composite score:
+  auto_disqualify_if:
+    - capacity_score < 20              # Truly no capacity
+    - known_risk_high_severity: true   # Legal or reputational risk
+    - explicitly_declined: true        # Has said "no" in past 12 months
